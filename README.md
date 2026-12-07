@@ -239,7 +239,9 @@ xfconf-query -c xfce4-panel -p /plugins/plugin-5/symbolic-icons -s false   # you
 small helper that keeps a Ghostty icon in the system tray. Minimized Ghostty
 windows leave the taskbar and go to the tray. Left-click the icon to restore
 the latest one (or focus Ghostty, or launch it), and right-click for a list
-of hidden windows and "New window". It watches windows from outside
+of hidden windows, "New window" and "Quit Ghostty". Quit closes every
+Ghostty window (asking first if something is still running, as Ghostty's
+own quit does) and then stops the tray. It watches windows from outside
 Ghostty, so it works with any build. X11 only; it needs the libwnck
 introspection data (`gir1.2-wnck-3.0` on Debian/Ubuntu).
 
