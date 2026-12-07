@@ -5,7 +5,9 @@ When a Ghostty window is minimized it is taken off the taskbar and a Ghostty
 icon appears in the tray. Left-click restores the most recently hidden
 window (or, with nothing hidden, focuses Ghostty, or launches it if it isn't
 running); right-click lists every hidden window, plus "Restore all", "New window"
-and "Quit Ghostty", which closes every Ghostty window and stops the tray. The icon is always in the tray while this helper runs.
+and "Quit Ghostty", which closes every Ghostty window and puts the tray to
+sleep: the icon disappears, and comes back as soon as a Ghostty window opens
+again. Otherwise the icon is always in the tray while this helper runs.
 
 Works with any Ghostty build (it watches windows from outside, via libwnck),
 so nothing in Ghostty itself needs to change. X11 only.
@@ -60,6 +62,7 @@ class GhosttyTray:
         self.hidden = []  # Wnck.Window, most recently hidden last
         self.handlers = {}
         self.quitting = None  # GLib timeout id while waiting for Ghostty to exit
+        self.asleep = False  # icon hidden after "Quit Ghostty" until Ghostty is back
 
         self.icon = Gtk.StatusIcon.new_from_icon_name(ICON)
         self.icon.set_title("Ghostty")
@@ -79,6 +82,7 @@ class GhosttyTray:
     def track(self, win):
         if not is_ghostty(win) or win.get_xid() in self.handlers:
             return
+        self.wake()
         self.handlers[win.get_xid()] = win.connect("state-changed", self.on_state)
         if win.is_minimized():
             self.hide(win)
@@ -89,7 +93,7 @@ class GhosttyTray:
             win.disconnect(hid)
         self.forget(win)
         if self.quitting and not self.ghostty_windows():
-            self.quit()
+            self.sleep()
 
     def on_state(self, win, changed, new):
         if not changed & Wnck.WindowState.MINIMIZED:
@@ -158,7 +162,7 @@ class GhosttyTray:
         """
         wins = self.ghostty_windows()
         if not wins:
-            self.quit()
+            self.sleep()
             return
         target = self.hidden[-1] if self.hidden else wins[-1]
         self.restore(target)
@@ -223,6 +227,22 @@ class GhosttyTray:
         menu.show_all()
         menu.popup(None, None, Gtk.StatusIcon.position_menu, icon, button, time)
         self.menu = menu  # keep a reference while it is open
+
+    # ── sleep / wake: hide the icon while Ghostty is quit ──────────
+    def sleep(self):
+        """Ghostty was quit from the tray: hide the icon but keep watching."""
+        if self.quitting:
+            GLib.source_remove(self.quitting)
+            self.quitting = None
+        self.asleep = True
+        self.icon.set_visible(False)
+
+    def wake(self):
+        """A Ghostty window opened: bring the icon back."""
+        if self.asleep:
+            self.asleep = False
+            self.icon.set_visible(True)
+            self.refresh()
 
     # ── shutdown: never leave windows stranded off the taskbar ─────
     def quit(self, *_):
