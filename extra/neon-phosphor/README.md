@@ -1,8 +1,10 @@
 # Neon Phosphor
 
-Cyberpunk neon on a 1970s CRT: phosphor-green text on a violet-black tube,
-with a curved-glass bloom shader, a boxed two-line bash prompt, and
-matching `ls` colours.
+Cyberpunk neon on a 1970s CRT: pale mint text on a violet-black tube,
+with a curved-glass bloom shader.
+
+The bash prompt, `ls` colours and apt colours that go with it are in their own repo:
+[otisranson/neo-ai-xfce](https://github.com/otisranson/neo-ai-xfce).
 
 ## Files and where they go
 
@@ -10,8 +12,6 @@ matching `ls` colours.
 | --- | --- | --- |
 | `config.ghostty`, `ghostty.css`, `shaders/` | `~/.config/ghostty/` | Ghostty theme: palette, CRT shader, 85% opacity, slim title bar |
 | `ghostty-fork/output-delay.ghostty` | `~/.config/ghostty-fork/` | **Fork only** (`feature/output-delay` build). Skip it on stock Ghostty |
-| `bashrc` | `~/.bashrc` | Boxed two-line prompt with git branch and a red ❯ on failure |
-| `dircolors` | `~/.dircolors` | `ls` colours, with directories in amber so they don't clash with the prompt |
 | `ghostty-tray/` | `~/.local/bin/` + `~/.config/autostart/` | Optional XFCE tray helper: minimised Ghostty windows go to the tray |
 | `tray-icons/build.py` | — | Optional generator for full-colour tray icons |
 
@@ -20,14 +20,12 @@ matching `ls` colours.
 ```sh
 mkdir -p ~/.config/ghostty
 cp -r config.ghostty ghostty.css shaders ~/.config/ghostty/
-cp dircolors ~/.dircolors
-cp bashrc ~/.bashrc            # or merge the "Boxed two-line prompt" section into yours
 
 # Fork build only:
 mkdir -p ~/.config/ghostty-fork && cp ghostty-fork/output-delay.ghostty ~/.config/ghostty-fork/
 ```
 
-Reload Ghostty with Ctrl+Shift+, and open a new shell.
+Reload Ghostty with Ctrl+Shift+,.
 
 ## Notes
 
@@ -38,7 +36,8 @@ Reload Ghostty with Ctrl+Shift+, and open a new shell.
 - **Font:** IBM Plex Mono (`sudo apt install fonts-ibm-plex`), with DejaVu Sans Mono as the fallback.
 - **Linux/GTK only:** the `gtk-*` options and `ghostty.css`. Everything else works on any platform.
 - **Blue is amber:** palette slots 4 and 12 are amber, so apps that use ANSI blue
-  (e.g. Claude Code's `dark-ansi` theme) match the amber `ls` directories. The prompt
-  path uses a fixed true-colour blue, so it stays blue.
+  (e.g. Claude Code's `dark-ansi` theme) show amber.
+- **Palette 214 is pale yellow** (`#fff1a8`). The `ls` directory colour in neo-ai-xfce
+  uses this slot.
 - **Opacity:** `background-opacity` in `config.ghostty` and the alpha in
   `ghostty.css` are linked. Change both together.
