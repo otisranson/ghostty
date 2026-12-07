@@ -4,7 +4,8 @@
 When a Ghostty window is minimized it is taken off the taskbar and a Ghostty
 icon appears in the tray. Left-click restores the most recently hidden
 window (or, with nothing hidden, focuses Ghostty, or launches it if it isn't
-running); right-click lists every hidden window, plus "Restore all", "New window"
+running); right-click lists every hidden window, plus "Restore all", "New window",
+"Add tab" (to the first-opened Ghostty window; greyed out with none open)
 and "Quit Ghostty", which closes every Ghostty window and puts the tray to
 sleep: the icon disappears, and comes back as soon as a Ghostty window opens
 again. Otherwise the icon is always in the tray while this helper runs.
@@ -12,7 +13,7 @@ again. Otherwise the icon is always in the tray while this helper runs.
 Works with any Ghostty build (it watches windows from outside, via libwnck),
 so nothing in Ghostty itself needs to change. X11 only.
 Started at login by ~/.config/autostart/ghostty-tray.desktop.
-Needs: gir1.2-wnck-3.0
+Needs: gir1.2-wnck-3.0, xprop (for "Add tab" to bring its window forward)
 """
 import os
 import signal
@@ -30,6 +31,7 @@ warnings.filterwarnings("ignore", category=DeprecationWarning)  # Gtk.StatusIcon
 GHOSTTY_CLASSES = {"com.mitchellh.ghostty", "ghostty"}
 ICON = "com.mitchellh.ghostty"
 APP_ID = "com.mitchellh.ghostty"
+APP_PATH = "/" + APP_ID.replace(".", "/")
 QUIT_GIVE_UP_S = 60  # stop waiting for Ghostty to exit (e.g. quit was cancelled)
 
 
@@ -51,6 +53,43 @@ def spawn(argv, on_exit=None):
 
     GLib.child_watch_add(GLib.PRIORITY_DEFAULT, proc.pid, reaped)
     return proc
+
+
+def activate_action(path, action):
+    """Fire one of Ghostty's GTK actions over D-Bus; False if it failed."""
+    try:
+        Gio.bus_get_sync(Gio.BusType.SESSION).call_sync(
+            APP_ID, path, "org.gtk.Actions", "Activate",
+            GLib.Variant("(sava{sv})", (action, [], {})),
+            None, Gio.DBusCallFlags.NONE, 2000, None)
+        return True
+    except GLib.Error:
+        return False
+
+
+def ghostty_window_paths():
+    """D-Bus paths of Ghostty's open windows, first opened first."""
+    try:
+        reply = Gio.bus_get_sync(Gio.BusType.SESSION).call_sync(
+            APP_ID, APP_PATH + "/window", "org.freedesktop.DBus.Introspectable",
+            "Introspect", None, GLib.VariantType("(s)"),
+            Gio.DBusCallFlags.NONE, 2000, None)
+        nodes = Gio.DBusNodeInfo.new_for_xml(reply.unpack()[0]).nodes
+    except GLib.Error:
+        return []
+    ids = sorted(int(n.path) for n in nodes if n.path and n.path.isdigit())
+    return [f"{APP_PATH}/window/{i}" for i in ids]
+
+
+def object_path(win):
+    """The D-Bus path GTK records on an X11 window, or None."""
+    try:
+        out = subprocess.run(
+            ["xprop", "-id", str(win.get_xid()), "_GTK_WINDOW_OBJECT_PATH"],
+            capture_output=True, text=True, timeout=1).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.split('"')[1] if out.count('"') >= 2 else None
 
 
 def now():
@@ -147,6 +186,18 @@ class GhosttyTray:
 
         spawn(["ghostty", "+new-window"], on_exit=done)
 
+    def add_tab(self):
+        """Open a tab in the first-opened Ghostty window and bring it forward."""
+        paths = ghostty_window_paths()
+        if not paths:
+            return
+        first = paths[0]
+        for win in self.ghostty_windows():
+            if object_path(win) == first:
+                self.restore(win)  # out of the tray if hidden there
+                break
+        activate_action(first, "new-tab")
+
     def ghostty_windows(self):
         """Ghostty windows, bottom to top of the stacking order."""
         return [w for w in self.screen.get_windows_stacked() if is_ghostty(w)]
@@ -176,12 +227,7 @@ class GhosttyTray:
         self.quitting = GLib.timeout_add_seconds(QUIT_GIVE_UP_S, give_up)
 
         def send_quit():
-            try:
-                Gio.bus_get_sync(Gio.BusType.SESSION).call_sync(
-                    APP_ID, "/" + APP_ID.replace(".", "/"), "org.gtk.Actions",
-                    "Activate", GLib.Variant("(sava{sv})", ("quit", [], {})),
-                    None, Gio.DBusCallFlags.NONE, 2000, None)
-            except GLib.Error:
+            if not activate_action(APP_PATH, "quit"):
                 # Ghostty not on D-Bus (other app id, older build): close each window.
                 for win in self.ghostty_windows():
                     win.close(now())
@@ -217,6 +263,10 @@ class GhosttyTray:
         menu.append(Gtk.SeparatorMenuItem())
         item = Gtk.MenuItem(label="New window")
         item.connect("activate", lambda *_: self.new_window())
+        menu.append(item)
+        item = Gtk.MenuItem(label="Add tab")
+        item.set_sensitive(bool(self.ghostty_windows()))
+        item.connect("activate", lambda *_: self.add_tab())
         menu.append(item)
         menu.append(Gtk.SeparatorMenuItem())
         item = Gtk.ImageMenuItem(label="Quit Ghostty")
