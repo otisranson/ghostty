@@ -45,16 +45,16 @@ gtk-wide-tabs = false
 gtk-custom-css = ghostty.css
 
 # ── Colours ────────────────────────────────────────────────────
-# Phosphor-green text on a violet-black tube, with neon accents.
+# pale mint-green (#c4ffc4) text on a violet-black tube, with neon accents.
 background = #0a0614
-foreground = #3dffa8
+foreground = #c4ffc4
 selection-background = #ff2bd6
 selection-foreground = #0a0614
 minimum-contrast = 1.1
 
 palette = 0=#1a1029
 palette = 1=#ff2e63
-palette = 2=#3dffa8
+palette = 2=#4ce64c
 palette = 3=#ffb000
 palette = 4=#ffaf00
 palette = 5=#ff2bd6
@@ -62,9 +62,10 @@ palette = 6=#00f0ff
 palette = 7=#c8c3e0
 palette = 8=#4a3b66
 palette = 9=#ff6b9a
-palette = 10=#8affc9
+palette = 10=#c4ffc4
 palette = 11=#ffd166
 palette = 12=#ffc94d
 palette = 13=#ff7ae6
 palette = 14=#7af8ff
 palette = 15=#f4f0ff
+palette = 214=#fff1a8

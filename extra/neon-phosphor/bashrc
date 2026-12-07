@@ -128,9 +128,9 @@ fi
 
 __ps1_build() {
     local status=$?
-    local dim='\[\e[38;5;60m\]' cyan='\[\e[1;96m\]' blue='\[\e[1;38;2;106;168;255m\]'
-    local mag='\[\e[1;95m\]' grey='\[\e[38;5;245m\]' red='\[\e[1;91m\]'
-    local ok='\[\e[1;92m\]' reset='\[\e[0m\]'
+    local dim='\[\e[38;5;103m\]' cyan='\[\e[1;96m\]' blue='\[\e[1;38;2;170;235;255m\]'
+    local mag='\[\e[1;95m\]' grey='\[\e[38;5;253m\]' red='\[\e[1;91m\]'
+    local ok='\[\e[1;38;5;205m\]' green='\[\e[1;92m\]' reset='\[\e[0m\]'
 
     local branch=
     if declare -F __git_ps1 >/dev/null; then
@@ -141,7 +141,7 @@ __ps1_build() {
     [ "$status" -ne 0 ] && arrow=$red
 
     PS1="\[\e]0;\u@\h: \w\a\]"
-    PS1+="${dim}┌─[${cyan}\u@\h${dim}]─[${blue}\w${dim}]"
+    PS1+="${dim}┌─[${green}\u${grey}@${blue}\h${dim}]─[${blue}\w${dim}]"
     [ -n "$branch" ] && PS1+="─[${mag}${branch}${dim}]"
     PS1+="─[${grey}\D{%-I:%M %P}${dim}]${reset}\n"
     PS1+="${dim}└─${arrow}❯${reset} "
