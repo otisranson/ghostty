@@ -35,8 +35,10 @@ Reload Ghostty with Ctrl+Shift+,.
 - **Ghostty 1.2+** is needed for the `config.ghostty` filename. Older versions read `config`.
 - **Font:** IBM Plex Mono (`sudo apt install fonts-ibm-plex`), with DejaVu Sans Mono as the fallback.
 - **Linux/GTK only:** the `gtk-*` options and `ghostty.css`. Everything else works on any platform.
-- **Blue is amber:** palette slots 4 and 12 are amber, so apps that use ANSI blue
-  (e.g. Claude Code's `dark-ansi` theme) show amber.
+- **Blue is peach:** palette slots 3 and 4 are the peach-orange accent `#ff9c5f`, and
+  bright 11 and 12 are `#ffbd94`, so apps that use ANSI yellow or blue (e.g. Claude Code's
+  `dark-ansi` theme) show peach. neo-ai-xfce's README lists the other places this accent is set.
+- **Bold text** uses lavender `#cba6e3` (`bold-color`), Claude Code's bold text included.
 - **Palette 214 is pale yellow** (`#fff1a8`). The `ls` directory colour in neo-ai-xfce
   uses this slot.
 - **Opacity:** `background-opacity` in `config.ghostty`, the alpha in
