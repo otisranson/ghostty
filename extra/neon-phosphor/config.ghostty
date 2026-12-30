@@ -18,7 +18,8 @@ adjust-cell-height = 2%
 
 # ── Glass & cursor ─────────────────────────────────────────────
 custom-shader = shaders/crt.glsl
-custom-shader-animation = false
+# Animation on for the pulsing selection halo (animates only while focused)
+custom-shader-animation = true
 
 cursor-style = block
 cursor-style-blink = true
@@ -48,8 +49,11 @@ gtk-custom-css = ghostty.css
 # pale mint-green (#c4ffc4) text on a violet-black tube, with neon accents.
 background = #0a0614
 foreground = #c4ffc4
-selection-background = #ff2bd6
-selection-foreground = #0a0614
+# #0c3a1a is a unique marker: the shader finds the selection by it, makes it
+# see-through like the background and pulses a green halo around it.
+selection-background = #0c3a1a
+# Selected text keeps its own colour
+selection-foreground = cell-foreground
 minimum-contrast = 1.1
 
 palette = 0=#1a1029

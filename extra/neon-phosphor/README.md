@@ -10,7 +10,7 @@ The bash prompt, `ls` colours and apt colours that go with it are in their own r
 
 | File | Install to | What it is |
 | --- | --- | --- |
-| `config.ghostty`, `ghostty.css`, `shaders/` | `~/.config/ghostty/` | Ghostty theme: palette, CRT shader, 85% opacity, slim title bar |
+| `config.ghostty`, `ghostty.css`, `shaders/` | `~/.config/ghostty/` | Ghostty theme: palette, CRT shader with pulsing selection halo, 85% opacity, slim title bar |
 | `ghostty-fork/output-delay.ghostty` | `~/.config/ghostty-fork/` | **Fork only** (`feature/output-delay` build). Skip it on stock Ghostty |
 | `ghostty-tray/` | `~/.local/bin/` + `~/.config/autostart/` | Optional XFCE tray helper: minimised Ghostty windows go to the tray |
 | `tray-icons/build.py` | — | Optional generator for full-colour tray icons |
@@ -39,5 +39,12 @@ Reload Ghostty with Ctrl+Shift+,.
   (e.g. Claude Code's `dark-ansi` theme) show amber.
 - **Palette 214 is pale yellow** (`#fff1a8`). The `ls` directory colour in neo-ai-xfce
   uses this slot.
-- **Opacity:** `background-opacity` in `config.ghostty` and the alpha in
-  `ghostty.css` are linked. Change both together.
+- **Opacity:** `background-opacity` in `config.ghostty`, the alpha in
+  `ghostty.css` and `BG_ALPHA` in `shaders/crt.glsl` are linked. Change all three together.
+- **Selection halo:** selected text keeps its colours on the plain see-through
+  background, with a soft green glow pulsing around it. The shader finds the
+  selection by a marker colour, `selection-background = #0c3a1a`, so nothing
+  else may use that colour. The highlighted option in menus gets a cyan pulse
+  the same way, keyed to `#00eef8` (the `suggestion` colour in the Claude Code
+  theme in neo-ai-xfce). The pulse needs `custom-shader-animation = true`, so
+  Ghostty redraws every frame while the window has focus.
